@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WealthVR — by Viraj Mehta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0e1420;
+    --bg3: #141b28;
+    --bg4: #1c2535;
+    --card: #111827;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #00d4aa;
+    --accent2: #0099ff;
+    --accent3: #ff6b35;
+    --gold: #f5c842;
+    --text: #f0f4ff;
+    --text2: #8892a4;
+    --text3: #4d5a6e;
+    --red: #ff4d6d;
+    --green: #00d4aa;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; }
+  body { font-family:'DM Sans', sans-serif; background:var(--bg); color:var(--text); display:flex; height:100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 72px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .nav-item {
+    width: 46px; height: 46px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text3);
+    position: relative;
+  }
+  .nav-item:hover { background: var(--bg3); color: var(--text2); }
+  .nav-item.active { background: rgba(0,212,170,0.12); color: var(--accent); }
+  .nav-item svg { width:20px; height:20px; }
+  .nav-item .tooltip {
+    position: absolute;
+    left: 56px;
+    background: var(--bg4);
+    color: var(--text);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: all 0.15s;
+    border: 1px solid var(--border2);
+    z-index: 200;
+  }
+  .nav-item:hover .tooltip { opacity:1; transform:translateX(0); }
+  .nav-spacer { flex:1; }
+  .avatar {
+    width:36px; height:36px; border-radius:50%;
+    background: linear-gradient(135deg, #6366f1, var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:13px; color:#fff;
+  }
+
+  /* Main */
+  .main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  
+  /* Topbar */
+  .topbar {
+    height: 60px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .topbar-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .topbar-sub { font-size: 12px; color: var(--text3); }
+  .topbar-spacer { flex:1; }
+  .search-bar {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 220px;
+  }
+  .search-bar input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    width: 100%;
+  }
+  .search-bar input::placeholder { color: var(--text3); }
+  .search-icon { color: var(--text3); }
+  .btn-notif {
+    width:36px; height:36px; border-radius:10px;
+    background:var(--bg3); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--text2); position:relative;
+  }
+  .notif-dot {
+    width:8px; height:8px; background:var(--accent3);
+    border-radius:50%; position:absolute; top:6px; right:6px;
+    border:2px solid var(--bg2);
+  }
+  .btn { padding:8px 16px; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; border:none; }
+  .btn-primary { background:var(--accent); color:#001a15; }
+  .btn-primary:hover { background:#00eabc; }
+  .btn-outline { background:transparent; border:1px solid var(--border2); color:var(--text2); }
+  .btn-outline:hover { background:var(--bg3); color:var(--text); }
+
+  /* Content */
+  .content { flex:1; overflow-y:auto; padding:28px; display:flex; flex-direction:column; gap:24px; }
+  .content::-webkit-scrollbar { width:4px; }
+  .content::-webkit-scrollbar-track { background:transparent; }
+  .content::-webkit-scrollbar-thumb { background:var(--bg4); border-radius:4px; }
+
+  /* Grid layouts */
+  .row { display:flex; gap:20px; }
+  .col { flex:1; display:flex; flex-direction:column; gap:20px; }
+  .col-2 { flex:2; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text2);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title .link { font-size:11px; color:var(--accent); cursor:pointer; text-transform:none; font-weight:400; font-family:'DM Sans',sans-serif; }
+
+  /* Portfolio hero */
+  .hero-card {
+    background: linear-gradient(135deg, #0d1f2d 0%, #0a2218 50%, #0d1a2e 100%);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(0,212,170,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-card::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40%;
+    width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(0,153,255,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-label { font-size:13px; color:var(--text3); margin-bottom:6px; }
+  .hero-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .hero-value span { color: var(--accent); font-size: 24px; letter-spacing:-1px; }
+  .hero-change { display:flex; align-items:center; gap:8px; font-size:14px; }
+  .badge-up { background:rgba(0,212,170,0.15); color:var(--accent); padding:3px 10px; border-radius:20px; font-size:12px; font-weight:500; }
+  .badge-down { background:rgba(255,77,109,0.15); color:var(--red); padding:3px 10px; border-radius:20px; font-size:12px; font-weight:500; }
+  .hero-row { display:flex; gap:32px; margin-top:24px; }
+  .hero-stat { display:flex; flex-direction:column; gap:4px; }
+  .hero-stat-label { font-size:12px; color:var(--text3); }
+  .hero-stat-val { font-size:16px; font-weight:500; color:var(--text); }
+
+  /* Mini chart */
+  .mini-chart { height:60px; position:relative; margin-top:16px; }
+  .mini-chart canvas { width:100% !important; }
+
+  /* Funds table */
+  .fund-table { width:100%; border-collapse:collapse; }
+  .fund-table th { font-size:11px; color:var(--text3); font-weight:400; text-align:left; padding:0 0 12px; text-transform:uppercase; letter-spacing:0.5px; }
+  .fund-table th:not(:first-child) { text-align:right; }
+  .fund-table td { padding:12px 0; border-top:1px solid var(--border); font-size:13px; vertical-align:middle; }
+  .fund-table td:not(:first-child) { text-align:right; }
+  .fund-name { font-weight:500; color:var(--text); font-size:13px; }
+  .fund-category { font-size:11px; color:var(--text3); margin-top:2px; }
+  .fund-tag { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:500; }
+  .tag-eq { background:rgba(0,153,255,0.12); color:var(--accent2); }
+  .tag-debt { background:rgba(245,200,66,0.12); color:var(--gold); }
+  .tag-hybrid { background:rgba(0,212,170,0.12); color:var(--accent); }
+  .pos { color:var(--green); }
+  .neg { color:var(--red); }
+  .star-row { display:flex; gap:1px; align-items:center; }
+  .star { color:var(--gold); font-size:11px; }
+
+  /* SIP card */
+  .sip-card { background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; align-items:center; gap:14px; margin-bottom:12px; transition:all 0.2s; cursor:pointer; }
+  .sip-card:hover { border-color:var(--border2); background:var(--bg4); }
+  .sip-icon { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .sip-icon svg { width:20px;height:20px; }
+  .sip-name { font-size:13px;font-weight:500;color:var(--text); }
+  .sip-sub { font-size:11px;color:var(--text3);margin-top:2px; }
+  .sip-right { margin-left:auto;text-align:right; }
+  .sip-amt { font-size:14px;font-weight:600;color:var(--text); }
+  .sip-next { font-size:11px;color:var(--text3);margin-top:2px; }
+
+  /* Progress bar */
+  .progress-bar { height:6px;background:var(--bg4);border-radius:10px;overflow:hidden;margin-top:8px; }
+  .progress-fill { height:100%;border-radius:10px;transition:width 0.8s ease; }
+
+  /* Goal card */
+  .goal-card { background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px; }
+  .goal-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:10px; }
+  .goal-name { font-size:13px;font-weight:500; }
+  .goal-pct { font-size:12px;color:var(--accent);font-weight:600; }
+  .goal-meta { display:flex;justify-content:space-between;margin-top:8px; }
+  .goal-label { font-size:11px;color:var(--text3); }
+  .goal-val { font-size:12px;color:var(--text2);margin-top:2px; }
+
+  /* Donut */
+  .donut-wrap { position:relative;display:flex;align-items:center;justify-content:center; }
+  .donut-center { position:absolute;text-align:center; }
+  .donut-center-val { font-family:'Syne',sans-serif;font-size:22px;font-weight:700; }
+  .donut-center-label { font-size:11px;color:var(--text3); }
+  .legend { margin-top:14px;display:flex;flex-direction:column;gap:8px; }
+  .legend-item { display:flex;align-items:center;gap:8px;font-size:12px; }
+  .legend-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+  .legend-name { color:var(--text2);flex:1; }
+  .legend-pct { color:var(--text);font-weight:500; }
+
+  /* Market ticker */
+  .ticker-row { display:flex;gap:12px;overflow:hidden; }
+  .ticker-item { background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 16px;flex-shrink:0;min-width:130px; }
+  .ticker-name { font-size:11px;color:var(--text3);margin-bottom:4px; }
+  .ticker-val { font-size:15px;font-weight:600;font-family:'Syne',sans-serif; }
+  .ticker-chg { font-size:11px;margin-top:2px; }
+
+  /* Activity */
+  .activity-item { display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border); }
+  .activity-item:last-child { border-bottom:none; }
+  .activity-icon { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .activity-info { flex:1; }
+  .activity-name { font-size:13px;font-weight:500; }
+  .activity-date { font-size:11px;color:var(--text3);margin-top:2px; }
+  .activity-amt { font-size:14px;font-weight:600; }
+
+  /* Tabs */
+  .tabs { display:flex;gap:2px;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:16px; }
+  .tab { flex:1;padding:7px;text-align:center;font-size:12px;border-radius:8px;cursor:pointer;color:var(--text3);transition:all 0.2s; }
+  .tab.active { background:var(--bg4);color:var(--text);font-weight:500; }
+
+  /* Chips */
+  .chips { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px; }
+  .chip { padding:5px 14px;border-radius:20px;font-size:12px;border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all 0.2s; }
+  .chip.active { border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,0.08); }
+
+  /* Animations */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes ticker-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .card { animation: fadeIn 0.4s ease forwards; }
+
+  /* Scrollable ticker */
+  .ticker-scroll-wrap { overflow:hidden; }
+  .ticker-scroll-inner { display:flex;gap:12px;animation:ticker-scroll 30s linear infinite; }
+
+  /* Tabs pages */
+  .page { display:none; flex-direction:column; gap:24px; }
+  .page.active { display:flex; }
+
+  /* Portfolio allocation ring visual */
+  svg.ring-chart circle { transition: stroke-dashoffset 1s ease; }
+
+  /* Action buttons row */
+  .action-row { display:flex;gap:10px;margin-top:20px; }
+  .action-btn {
+    flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+    padding:14px 8px;text-align:center;cursor:pointer;transition:all 0.2s;
+  }
+  .action-btn:hover { border-color:var(--accent);background:rgba(0,212,170,0.05); }
+  .action-btn svg { width:20px;height:20px;display:block;margin:0 auto 6px;color:var(--accent); }
+  .action-btn span { font-size:11px;color:var(--text2); }
+
+  /* KYC badge */
+  .kyc-badge { display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,170,0.1);border:1px solid rgba(0,212,170,0.25);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--accent); }
+
+  /* Number highlight */
+  .num { font-family:'Syne',sans-serif;font-weight:600; }
+
+  @media (max-width:900px) {
+    .row { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-icon">VR</div>
+
+  <div class="nav-item active" onclick="showPage('dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <div class="tooltip">Dashboard</div>
+  </div>
+
+  <div class="nav-item" onclick="showPage('explore',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <div class="tooltip">Explore Funds</div>
+  </div>
+
+  <div class="nav-item" onclick="showPage('portfolio',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg>
+    <div class="tooltip">My Portfolio</div>
+  </div>
+
+  <div class="nav-item" onclick="showPage('sip',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <div class="tooltip">SIP Manager</div>
+  </div>
+
+  <div class="nav-item" onclick="showPage('goals',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    <div class="tooltip">Goals</div>
+  </div>
+
+  <div class="nav-item" onclick="showPage('reports',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    <div class="tooltip">Reports</div>
+  </div>
+
+  <div class="nav-spacer"></div>
+
+  <div class="nav-item" onclick="showPage('settings',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <div class="tooltip">Settings</div>
+  </div>
+
+  <div class="avatar" style="margin-top:12px">VM</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-brand">WealthVR</div>
+    </div>
+    <div class="topbar-sub" style="margin-top:2px">by Viraj Mehta</div>
+    <div style="margin-left:8px"><span class="kyc-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg> KYC Verified</span></div>
+    <div class="topbar-spacer"></div>
+    <div class="search-bar">
+      <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search funds, stocks…" />
+    </div>
+    <div class="btn-notif">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="notif-dot"></div>
+    </div>
+    <button class="btn btn-primary" onclick="showInvest()">+ Invest Now</button>
+  </div>
+
+  <!-- Pages -->
+  <div class="content" id="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <!-- Market ticker -->
+      <div class="ticker-scroll-wrap">
+        <div class="ticker-scroll-inner" id="ticker">
+        </div>
+      </div>
+
+      <!-- Row 1 -->
+      <div class="row">
+        <!-- Hero portfolio card -->
+        <div class="col col-2">
+          <div class="hero-card">
+            <div class="hero-label">Total Portfolio Value</div>
+            <div class="hero-value"><span>₹</span>24,83,650</div>
+            <div class="hero-change">
+              <span class="badge-up">▲ +18.4%</span>
+              <span style="color:var(--text3);font-size:13px">+₹3,84,210 all time</span>
+              <span style="color:var(--text3);font-size:12px;margin-left:8px">| Today: <span class="pos">+₹4,820</span></span>
+            </div>
+            <div class="hero-row">
+              <div class="hero-stat">
+                <div class="hero-stat-label">Invested</div>
+                <div class="hero-stat-val">₹20,99,440</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">Returns</div>
+                <div class="hero-stat-val pos">₹3,84,210</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">XIRR</div>
+                <div class="hero-stat-val pos">14.2%</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">Active SIPs</div>
+                <div class="hero-stat-val">4</div>
+              </div>
+            </div>
+            <div class="action-row">
+              <div class="action-btn" onclick="alert('SIP feature coming soon!')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                <span>New SIP</span>
+              </div>
+              <div class="action-btn" onclick="alert('Lump sum invest!')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>Lump Sum</span>
+              </div>
+              <div class="action-btn" onclick="alert('Withdrawal request!')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                <span>Withdraw</span>
+              </div>
+              <div class="action-btn" onclick="alert('Statement downloaded!')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Statement</span>
+              </div>
+              <div class="action-btn" onclick="alert('Tax report!')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Tax P&L</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Performance chart -->
+          <div class="card">
+            <div class="card-title">
+              Portfolio Performance
+              <div style="display:flex;gap:6px">
+                <span class="chip active" style="padding:3px 10px;font-size:11px" onclick="switchChartRange('1M',this)">1M</span>
+                <span class="chip" style="padding:3px 10px;font-size:11px" onclick="switchChartRange('3M',this)">3M</span>
+                <span class="chip" style="padding:3px 10px;font-size:11px" onclick="switchChartRange('6M',this)">6M</span>
+                <span class="chip" style="padding:3px 10px;font-size:11px" onclick="switchChartRange('1Y',this)">1Y</span>
+                <span class="chip" style="padding:3px 10px;font-size:11px" onclick="switchChartRange('ALL',this)">ALL</span>
+              </div>
+            </div>
+            <canvas id="perfChart" height="160"></canvas>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div class="col">
+          <!-- Allocation donut -->
+          <div class="card">
+            <div class="card-title">Allocation <span class="link">Rebalance →</span></div>
+            <div class="donut-wrap">
+              <canvas id="donutChart" width="160" height="160"></canvas>
+              <div class="donut-center">
+                <div class="donut-center-val">₹24.8L</div>
+                <div class="donut-center-label">Total</div>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><div class="legend-dot" style="background:#0099ff"></div><span class="legend-name">Equity</span><span class="legend-pct">62%</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#f5c842"></div><span class="legend-name">Debt</span><span class="legend-pct">22%</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#00d4aa"></div><span class="legend-name">Hybrid</span><span class="legend-pct">10%</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div><span class="legend-name">International</span><span class="legend-pct">6%</span></div>
+            </div>
+          </div>
+
+          <!-- Recent activity -->
+          <div class="card">
+            <div class="card-title">Recent Activity <span class="link">View all →</span></div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background:rgba(0,153,255,0.12)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0099ff" stroke-width="2"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+              </div>
+              <div class="activity-info">
+                <div class="activity-name">SBI Small Cap Fund</div>
+                <div class="activity-date">SIP • 10 May 2025</div>
+              </div>
+              <div class="activity-amt pos">+₹5,000</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background:rgba(0,212,170,0.12)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="2"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+              </div>
+              <div class="activity-info">
+                <div class="activity-name">HDFC Balanced Advantage</div>
+                <div class="activity-date">SIP • 10 May 2025</div>
+              </div>
+              <div class="activity-amt pos">+₹3,000</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background:rgba(245,200,66,0.12)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="2"><path d="M12 19V5M5 12l7 7 7-7"/></svg>
+              </div>
+              <div class="activity-info">
+                <div class="activity-name">Axis Liquid Fund</div>
+                <div class="activity-date">Withdrawal • 05 May 2025</div>
+              </div>
+              <div class="activity-amt neg">-₹20,000</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background:rgba(0,153,255,0.12)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0099ff" stroke-width="2"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+              </div>
+              <div class="activity-info">
+                <div class="activity-name">Mirae Asset Emerging Bluechip</div>
+                <div class="activity-date">Lump Sum • 01 May 2025</div>
+              </div>
+              <div class="activity-amt pos">+₹50,000</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2 — Fund holdings -->
+      <div class="card">
+        <div class="card-title">
+          My Holdings
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="chips" style="margin-bottom:0">
+              <span class="chip active" onclick="filterFunds('all',this)">All</span>
+              <span class="chip" onclick="filterFunds('equity',this)">Equity</span>
+              <span class="chip" onclick="filterFunds('debt',this)">Debt</span>
+              <span class="chip" onclick="filterFunds('hybrid',this)">Hybrid</span>
+            </div>
+            <span class="link" style="color:var(--accent);font-size:12px;cursor:pointer">View all →</span>
+          </div>
+        </div>
+        <table class="fund-table">
+          <thead>
+            <tr>
+              <th>Fund</th>
+              <th>Invested</th>
+              <th>Current</th>
+              <th>Returns</th>
+              <th>XIRR</th>
+              <th>Rating</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="fundTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EXPLORE PAGE -->
+    <div class="page" id="page-explore">
+      <div class="card">
+        <div class="card-title">Explore Mutual Funds</div>
+        <div class="chips">
+          <span class="chip active">All</span>
+          <span class="chip">Equity</span>
+          <span class="chip">Debt</span>
+          <span class="chip">Hybrid</span>
+          <span class="chip">ELSS</span>
+          <span class="chip">Index</span>
+          <span class="chip">International</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+          <div class="sip-card" onclick="alert('Fund detail view!')">
+            <div class="sip-icon" style="background:rgba(0,153,255,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0099ff" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+            <div><div class="sip-name">Mirae Asset Emerging Bluechip</div><div class="sip-sub">Mid Cap • ⭐ 5 Star</div></div>
+            <div class="sip-right"><div class="sip-amt pos">+28.4%</div><div class="sip-next">3Y Returns</div></div>
+          </div>
+          <div class="sip-card" onclick="alert('Fund detail view!')">
+            <div class="sip-icon" style="background:rgba(0,212,170,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+            <div><div class="sip-name">Parag Parikh Flexi Cap Fund</div><div class="sip-sub">Flexi Cap • ⭐ 5 Star</div></div>
+            <div class="sip-right"><div class="sip-amt pos">+24.1%</div><div class="sip-next">3Y Returns</div></div>
+          </div>
+          <div class="sip-card" onclick="alert('Fund detail view!')">
+            <div class="sip-icon" style="background:rgba(245,200,66,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+            <div><div class="sip-name">SBI Blue Chip Fund</div><div class="sip-sub">Large Cap • ⭐ 4 Star</div></div>
+            <div class="sip-right"><div class="sip-amt pos">+18.7%</div><div class="sip-next">3Y Returns</div></div>
+          </div>
+          <div class="sip-card" onclick="alert('Fund detail view!')">
+            <div class="sip-icon" style="background:rgba(255,107,53,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+            <div><div class="sip-name">Axis ELSS Tax Saver Fund</div><div class="sip-sub">ELSS • ⭐ 4 Star</div></div>
+            <div class="sip-right"><div class="sip-amt pos">+21.3%</div><div class="sip-next">3Y Returns</div></div>
+          </div>
+          <div class="sip-card" onclick="alert('Fund detail view!')">
+            <div class="sip-icon" style="background:rgba(0,153,255,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0099ff" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+            <div><div class="sip-name">HDFC Balanced Advantage Fund</div><div class="sip-sub">Hybrid • ⭐ 5 Star</div></div>
+            <div class="sip-right"><div class="sip-amt pos">+16.2%</div><div class="sip-next">3Y Returns</div></div>
+          </div>
+          <div class="sip-card" onclick="alert('Fund detail view!')">
+            <div class="sip-icon" style="background:rgba(0,212,170,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+            <div><div class="sip-name">Nifty 50 Index Fund Direct</div><div class="sip-sub">Index • ⭐ 4 Star</div></div>
+            <div class="sip-right"><div class="sip-amt pos">+15.8%</div><div class="sip-next">3Y Returns</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO PAGE -->
+    <div class="page" id="page-portfolio">
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-title">Portfolio Snapshot</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="background:var(--bg3);border-radius:12px;padding:16px">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Total Invested</div>
+                <div class="num" style="font-size:20px">₹20,99,440</div>
+              </div>
+              <div style="background:var(--bg3);border-radius:12px;padding:16px">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Current Value</div>
+                <div class="num" style="font-size:20px;color:var(--accent)">₹24,83,650</div>
+              </div>
+              <div style="background:var(--bg3);border-radius:12px;padding:16px">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Abs. Returns</div>
+                <div class="num pos" style="font-size:20px">+18.3%</div>
+              </div>
+              <div style="background:var(--bg3);border-radius:12px;padding:16px">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:4px">XIRR</div>
+                <div class="num pos" style="font-size:20px">14.2%</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Unrealized Gains</div>
+            <div class="sip-card" style="margin-bottom:0;flex-direction:column;align-items:flex-start;gap:8px">
+              <div style="display:flex;justify-content:space-between;width:100%">
+                <span style="font-size:13px;color:var(--text2)">Short Term Capital Gains</span>
+                <span class="pos num">₹42,810</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;width:100%">
+                <span style="font-size:13px;color:var(--text2)">Long Term Capital Gains</span>
+                <span class="pos num">₹3,41,400</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;width:100%;padding-top:8px;border-top:1px solid var(--border)">
+                <span style="font-size:13px;font-weight:500">Total Gains</span>
+                <span class="pos num" style="font-size:16px">₹3,84,210</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col col-2">
+          <div class="card">
+            <div class="card-title">Holdings Detail</div>
+            <table class="fund-table">
+              <thead><tr><th>Fund</th><th>Units</th><th>NAV</th><th>Value</th><th>P&L</th></tr></thead>
+              <tbody>
+                <tr><td><div class="fund-name">Mirae Asset Emerging Bluechip</div><div class="fund-category"><span class="fund-tag tag-eq">Equity</span></div></td><td>412.34</td><td>₹218.40</td><td>₹9,00,134</td><td class="pos">+₹1,50,134</td></tr>
+                <tr><td><div class="fund-name">HDFC Balanced Advantage Fund</div><div class="fund-category"><span class="fund-tag tag-hybrid">Hybrid</span></div></td><td>1,240.0</td><td>₹392.10</td><td>₹4,86,204</td><td class="pos">+₹86,204</td></tr>
+                <tr><td><div class="fund-name">SBI Small Cap Fund</div><div class="fund-category"><span class="fund-tag tag-eq">Equity</span></div></td><td>880.12</td><td>₹142.80</td><td>₹1,25,681</td><td class="pos">+₹25,681</td></tr>
+                <tr><td><div class="fund-name">Axis Liquid Fund</div><div class="fund-category"><span class="fund-tag tag-debt">Debt</span></div></td><td>5,210.5</td><td>₹1,842.30</td><td>₹9,59,830</td><td class="pos">+₹1,22,191</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIP PAGE -->
+    <div class="page" id="page-sip">
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-title">SIP Summary</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+              <div style="background:var(--bg3);border-radius:12px;padding:16px">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Monthly SIP Amount</div>
+                <div class="num" style="font-size:22px;color:var(--accent)">₹18,000</div>
+              </div>
+              <div style="background:var(--bg3);border-radius:12px;padding:16px">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Active SIPs</div>
+                <div class="num" style="font-size:22px">4</div>
+              </div>
+            </div>
+            <div style="font-size:13px;color:var(--text3);margin-bottom:12px;font-weight:500">Next debit: 10 June 2025 • ₹18,000</div>
+            <button class="btn btn-primary" style="width:100%" onclick="alert('New SIP setup!')">+ Set Up New SIP</button>
+          </div>
+        </div>
+        <div class="col col-2">
+          <div class="card">
+            <div class="card-title">Active SIPs <span class="link">Manage all →</span></div>
+            <div class="sip-card">
+              <div class="sip-icon" style="background:rgba(0,153,255,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0099ff" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+              <div><div class="sip-name">Mirae Asset Emerging Bluechip</div><div class="sip-sub">Mid Cap • Monthly • Since Jan 2023</div></div>
+              <div class="sip-right"><div class="sip-amt">₹5,000</div><div class="sip-next">Next: 10 Jun</div></div>
+            </div>
+            <div class="sip-card">
+              <div class="sip-icon" style="background:rgba(0,212,170,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+              <div><div class="sip-name">HDFC Balanced Advantage</div><div class="sip-sub">Hybrid • Monthly • Since Mar 2022</div></div>
+              <div class="sip-right"><div class="sip-amt">₹3,000</div><div class="sip-next">Next: 10 Jun</div></div>
+            </div>
+            <div class="sip-card">
+              <div class="sip-icon" style="background:rgba(245,200,66,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+              <div><div class="sip-name">SBI Small Cap Fund</div><div class="sip-sub">Small Cap • Monthly • Since Jun 2024</div></div>
+              <div class="sip-right"><div class="sip-amt">₹7,000</div><div class="sip-next">Next: 10 Jun</div></div>
+            </div>
+            <div class="sip-card">
+              <div class="sip-icon" style="background:rgba(255,107,53,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/></svg></div>
+              <div><div class="sip-name">Axis ELSS Tax Saver</div><div class="sip-sub">ELSS • Monthly • Since Jan 2025</div></div>
+              <div class="sip-right"><div class="sip-amt">₹3,000</div><div class="sip-next">Next: 10 Jun</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- SIP calculator -->
+      <div class="card">
+        <div class="card-title">SIP Calculator</div>
+        <div style="display:flex;gap:32px;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px">
+            <div style="margin-bottom:16px">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:6px">Monthly Investment (₹)</div>
+              <input type="range" min="500" max="100000" step="500" value="10000" id="sipAmount" style="width:100%" oninput="calcSIP()"/>
+              <div style="font-size:14px;font-weight:600;margin-top:4px" id="sipAmountVal">₹10,000</div>
+            </div>
+            <div style="margin-bottom:16px">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:6px">Expected Annual Return (%)</div>
+              <input type="range" min="5" max="30" step="0.5" value="12" id="sipRate" style="width:100%" oninput="calcSIP()"/>
+              <div style="font-size:14px;font-weight:600;margin-top:4px" id="sipRateVal">12%</div>
+            </div>
+            <div style="margin-bottom:16px">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:6px">Time Period (Years)</div>
+              <input type="range" min="1" max="30" step="1" value="10" id="sipYears" style="width:100%" oninput="calcSIP()"/>
+              <div style="font-size:14px;font-weight:600;margin-top:4px" id="sipYearsVal">10 Years</div>
+            </div>
+          </div>
+          <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:16px;justify-content:center">
+            <div style="background:var(--bg3);border-radius:12px;padding:20px;text-align:center">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:6px">Invested Amount</div>
+              <div class="num" style="font-size:24px" id="sipInvested">₹12,00,000</div>
+            </div>
+            <div style="background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.2);border-radius:12px;padding:20px;text-align:center">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:6px">Expected Returns</div>
+              <div class="num pos" style="font-size:24px" id="sipReturns">₹11,61,695</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:12px;padding:20px;text-align:center">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:6px">Total Corpus</div>
+              <div class="num" style="font-size:28px;color:var(--accent)" id="sipCorpus">₹23,23,391</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOALS PAGE -->
+    <div class="page" id="page-goals">
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-title">My Financial Goals <span class="link">+ Add Goal</span></div>
+            <div class="goal-card">
+              <div class="goal-header"><span class="goal-name">🏠 Dream Home</span><span class="goal-pct">48%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:48%;background:var(--accent)"></div></div>
+              <div class="goal-meta">
+                <div><div class="goal-label">Saved</div><div class="goal-val">₹24,00,000</div></div>
+                <div><div class="goal-label">Target</div><div class="goal-val">₹50,00,000</div></div>
+                <div><div class="goal-label">By</div><div class="goal-val">Dec 2028</div></div>
+              </div>
+            </div>
+            <div class="goal-card">
+              <div class="goal-header"><span class="goal-name">🎓 Child Education</span><span class="goal-pct">22%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:22%;background:var(--accent2)"></div></div>
+              <div class="goal-meta">
+                <div><div class="goal-label">Saved</div><div class="goal-val">₹4,40,000</div></div>
+                <div><div class="goal-label">Target</div><div class="goal-val">₹20,00,000</div></div>
+                <div><div class="goal-label">By</div><div class="goal-val">Jun 2032</div></div>
+              </div>
+            </div>
+            <div class="goal-card">
+              <div class="goal-header"><span class="goal-name">✈️ Europe Trip</span><span class="goal-pct">75%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:75%;background:var(--gold)"></div></div>
+              <div class="goal-meta">
+                <div><div class="goal-label">Saved</div><div class="goal-val">₹1,87,500</div></div>
+                <div><div class="goal-label">Target</div><div class="goal-val">₹2,50,000</div></div>
+                <div><div class="goal-label">By</div><div class="goal-val">Dec 2025</div></div>
+              </div>
+            </div>
+            <div class="goal-card">
+              <div class="goal-header"><span class="goal-name">🏖️ Retirement Corpus</span><span class="goal-pct">12%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:12%;background:var(--accent3)"></div></div>
+              <div class="goal-meta">
+                <div><div class="goal-label">Saved</div><div class="goal-val">₹12,00,000</div></div>
+                <div><div class="goal-label">Target</div><div class="goal-val">₹1,00,00,000</div></div>
+                <div><div class="goal-label">By</div><div class="goal-val">2045</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div class="card-title">Goal Planner</div>
+            <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Set a new financial goal and find the right SIP amount.</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:5px">Goal Name</div><input type="text" placeholder="e.g. Buy a Car" style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none"/></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:5px">Target Amount (₹)</div><input type="number" placeholder="1000000" style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none"/></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:5px">Target Year</div><input type="number" placeholder="2030" style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none"/></div>
+              <button class="btn btn-primary" style="margin-top:4px" onclick="alert('Goal added successfully!')">Calculate SIP Needed →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div class="page" id="page-reports">
+      <div class="card">
+        <div class="card-title">Reports & Statements</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">
+          <div class="sip-card" onclick="alert('Downloading Capital Gains report...')">
+            <div class="sip-icon" style="background:rgba(0,153,255,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0099ff" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="sip-name">Capital Gains Report</div><div class="sip-sub">FY 2024-25 • PDF</div></div>
+          </div>
+          <div class="sip-card" onclick="alert('Downloading Account Statement...')">
+            <div class="sip-icon" style="background:rgba(0,212,170,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="sip-name">Account Statement</div><div class="sip-sub">Full History • PDF</div></div>
+          </div>
+          <div class="sip-card" onclick="alert('Downloading Tax P&L...')">
+            <div class="sip-icon" style="background:rgba(245,200,66,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="sip-name">Tax P&L Statement</div><div class="sip-sub">FY 2024-25 • Excel</div></div>
+          </div>
+          <div class="sip-card" onclick="alert('Downloading Portfolio Report...')">
+            <div class="sip-icon" style="background:rgba(255,107,53,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="sip-name">Portfolio Report</div><div class="sip-sub">Current Holdings • PDF</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-title">Profile</div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+              <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#6366f1,var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:#fff">VM</div>
+              <div>
+                <div style="font-size:18px;font-weight:600;font-family:'Syne',sans-serif">Viraj Mehta</div>
+                <div style="font-size:13px;color:var(--text3);margin-top:2px">viraj.mehta@email.com</div>
+                <div style="margin-top:6px"><span class="kyc-badge">KYC Verified</span></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2);font-size:13px">PAN Number</span><span style="font-size:13px">ABCDE1234F</span></div>
+              <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2);font-size:13px">Date of Birth</span><span style="font-size:13px">15 Mar 1990</span></div>
+              <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2);font-size:13px">Mobile</span><span style="font-size:13px">+91 98765 43210</span></div>
+              <div style="display:flex;justify-content:space-between;padding:12px 0"><span style="color:var(--text2);font-size:13px">Risk Profile</span><span class="fund-tag tag-eq">Aggressive</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div class="card-title">Preferences</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--text2)">SIP Reminders</span><div style="width:40px;height:22px;background:var(--accent);border-radius:20px;cursor:pointer;position:relative"><div style="width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:2px;right:2px;transition:all 0.2s"></div></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--text2)">Email Reports</span><div style="width:40px;height:22px;background:var(--accent);border-radius:20px;cursor:pointer;position:relative"><div style="width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:2px;right:2px;transition:all 0.2s"></div></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--text2)">NAV Alerts</span><div style="width:40px;height:22px;background:var(--bg4);border-radius:20px;cursor:pointer;position:relative"><div style="width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:all 0.2s"></div></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--text2)">Biometric Login</span><div style="width:40px;height:22px;background:var(--accent);border-radius:20px;cursor:pointer;position:relative"><div style="width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:2px;right:2px;transition:all 0.2s"></div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Bank Account</div>
+            <div style="background:var(--bg3);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px">
+              <div style="width:40px;height:40px;border-radius:10px;background:rgba(0,153,255,0.12);display:flex;align-items:center;justify-content:center;font-size:18px">🏦</div>
+              <div>
+                <div style="font-size:13px;font-weight:500">HDFC Bank</div>
+                <div style="font-size:12px;color:var(--text3)">XXXX XXXX 4821 • Savings</div>
+              </div>
+              <div style="margin-left:auto"><span class="badge-up">Primary</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Invest Modal Overlay -->
+<div id="investModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999;align-items:center;justify-content:center">
+  <div style="background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:28px;width:400px;max-width:90vw">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">Quick Invest</div>
+      <div style="cursor:pointer;color:var(--text3)" onclick="hideInvest()">✕</div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="this.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">SIP</div>
+      <div class="tab" onclick="this.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Lump Sum</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:5px">Select Fund</div>
+        <select style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+          <option>Mirae Asset Emerging Bluechip</option>
+          <option>HDFC Balanced Advantage</option>
+          <option>SBI Small Cap Fund</option>
+          <option>Axis ELSS Tax Saver</option>
+        </select>
+      </div>
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:5px">Amount (₹)</div><input type="number" value="5000" placeholder="5000" style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none"/></div>
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:5px">SIP Date</div>
+        <select style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+          <option>1st of every month</option><option>5th</option><option selected>10th</option><option>15th</option><option>25th</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="margin-top:8px;width:100%;padding:14px" onclick="alert('SIP initiated! ✅');hideInvest()">Confirm & Invest →</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// NAV pages
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+// Invest modal
+function showInvest() { document.getElementById('investModal').style.display='flex'; }
+function hideInvest() { document.getElementById('investModal').style.display='none'; }
+document.getElementById('investModal').addEventListener('click', function(e){if(e.target===this)hideInvest();});
+
+// Market ticker
+const tickerData = [
+  {name:'NIFTY 50',val:'24,312.45',chg:'+0.82%',up:true},
+  {name:'SENSEX',val:'80,218.37',chg:'+0.76%',up:true},
+  {name:'NIFTY MID',val:'11,428.20',chg:'-0.34%',up:false},
+  {name:'GOLD',val:'₹73,840',chg:'+0.21%',up:true},
+  {name:'USD/INR',val:'83.42',chg:'-0.12%',up:false},
+  {name:'NIFTY BANK',val:'51,204.10',chg:'+1.14%',up:true},
+  {name:'NIFTY IT',val:'38,720.50',chg:'+0.55%',up:true},
+  {name:'CRUDE OIL',val:'$77.32',chg:'-0.88%',up:false},
+];
+const ticker = document.getElementById('ticker');
+[...tickerData,...tickerData].forEach(t => {
+  const div = document.createElement('div');
+  div.className = 'ticker-item';
+  div.innerHTML = `<div class="ticker-name">${t.name}</div><div class="ticker-val">${t.val}</div><div class="ticker-chg ${t.up?'pos':'neg'}">${t.chg}</div>`;
+  ticker.appendChild(div);
+});
+
+// Fund table
+const funds = [
+  {name:'Mirae Asset Emerging Bluechip',cat:'Mid Cap',type:'equity',inv:'7,50,000',cur:'9,00,134',ret:'+₹1,50,134',xirr:'28.4%',stars:5},
+  {name:'HDFC Balanced Advantage Fund',cat:'Hybrid',type:'hybrid',inv:'4,00,000',cur:'4,86,204',ret:'+₹86,204',xirr:'16.2%',stars:5},
+  {name:'SBI Small Cap Fund',cat:'Small Cap',type:'equity',inv:'1,00,000',cur:'1,25,681',ret:'+₹25,681',xirr:'21.3%',stars:4},
+  {name:'Axis Liquid Fund',cat:'Debt',type:'debt',inv:'8,37,639',cur:'9,59,830',ret:'+₹1,22,191',xirr:'7.8%',stars:4},
+  {name:'Axis ELSS Tax Saver',cat:'ELSS',type:'equity',inv:'1,11,801',cur:'1,11,801',ret:'+₹11,801',xirr:'12.1%',stars:4},
+];
+
+function renderFunds(filter) {
+  const tbody = document.getElementById('fundTableBody');
+  tbody.innerHTML = '';
+  funds.filter(f => filter==='all' || f.type===filter).forEach(f => {
+    const isPos = f.ret.startsWith('+');
+    tbody.innerHTML += `<tr>
+      <td><div class="fund-name">${f.name}</div><div class="fund-category"><span class="fund-tag tag-${f.type}">${f.cat}</span></div></td>
+      <td>₹${f.inv}</td>
+      <td>₹${f.cur}</td>
+      <td class="${isPos?'pos':'neg'}">${f.ret}</td>
+      <td class="${isPos?'pos':'neg'}">${f.xirr}</td>
+      <td><div class="star-row">${'★'.repeat(f.stars)+'☆'.repeat(5-f.stars)}</td>
+      <td><button class="btn btn-outline" onclick="alert('Investing in ${f.name}!')" style="font-size:11px;padding:5px 12px">Invest</button></td>
+    </tr>`;
+  });
+}
+renderFunds('all');
+
+function filterFunds(type, el) {
+  document.querySelectorAll('.chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderFunds(type);
+}
+
+// Donut chart
+const donutCtx = document.getElementById('donutChart').getContext('2d');
+new Chart(donutCtx, {
+  type: 'doughnut',
+  data: {
+    labels:['Equity','Debt','Hybrid','International'],
+    datasets:[{data:[62,22,10,6],backgroundColor:['#0099ff','#f5c842','#00d4aa','#ff6b35'],borderWidth:0,hoverOffset:4}]
+  },
+  options:{cutout:'72%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed}%`}}},animation:{duration:1000}}
+});
+
+// Performance chart
+let perfChart;
+function buildPerfChart(range) {
+  const ctx = document.getElementById('perfChart').getContext('2d');
+  const pts = {
+    '1M':[20400,20650,20480,20800,20950,21200,21050,21400,21600,21850,22000,21800,22100,22400,22650,22800,23000,23200,23100,23400,23650,23800,24000,23900,24200,24500,24600,24836],
+    '3M':[19800,20100,20400,20650,20800,21000,21200,21400,21600,21800,22000,22200,22400,22600,22800,23000,23200,23400,23600,23800,24000,24200,24400,24600,24836],
+    '6M':[18500,19000,19500,20000,20500,21000,21500,22000,22500,23000,23500,24000,24500,24836],
+    '1Y':[16000,16500,17000,17500,18000,18500,19000,19500,20000,20500,21000,21500,22000,22500,23000,23500,24000,24500,24836],
+    'ALL':[10000,11000,12500,14000,15000,16000,17500,19000,20500,22000,23500,24836],
+  };
+  const data = pts[range];
+  if (perfChart) perfChart.destroy();
+  perfChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:data.map((_,i)=>i),
+      datasets:[{data,borderColor:'#00d4aa',borderWidth:2.5,fill:true,backgroundColor:'rgba(0,212,170,0.06)',tension:0.4,pointRadius:0}]
+    },
+    options:{
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>`₹${ctx.parsed.y.toLocaleString('en-IN')}`}}},
+      scales:{x:{display:false},y:{display:false}},
+      animation:{duration:600}
+    }
+  });
+}
+buildPerfChart('1M');
+
+function switchChartRange(range, el) {
+  document.querySelectorAll('.card-title .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  buildPerfChart(range);
+}
+
+// SIP calculator
+function calcSIP() {
+  const P = +document.getElementById('sipAmount').value;
+  const r = +document.getElementById('sipRate').value / 100 / 12;
+  const n = +document.getElementById('sipYears').value * 12;
+  document.getElementById('sipAmountVal').textContent = '₹' + P.toLocaleString('en-IN');
+  document.getElementById('sipRateVal').textContent = (+document.getElementById('sipRate').value).toFixed(1) + '%';
+  document.getElementById('sipYearsVal').textContent = document.getElementById('sipYears').value + ' Years';
+  const corpus = Math.round(P * ((Math.pow(1+r,n)-1)/r) * (1+r));
+  const invested = P * n;
+  const returns = corpus - invested;
+  document.getElementById('sipInvested').textContent = '₹' + invested.toLocaleString('en-IN');
+  document.getElementById('sipReturns').textContent = '₹' + returns.toLocaleString('en-IN');
+  document.getElementById('sipCorpus').textContent = '₹' + corpus.toLocaleString('en-IN');
+}
+calcSIP();
+</script>
+</body>
+</html>
